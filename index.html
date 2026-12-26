@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finance">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>Finance</title>
+<style>
+html { background: #f4f4f2; color: #0f1012; } @media (prefers-color-scheme: dark) { html { background: #0b0b0c; color: #eee; } }
+#z { font: 16px -apple-system, BlinkMacSystemFont, sans-serif; max-width: 360px; margin: 22vh auto 0; padding: 0 24px; }
+#z:empty { display: none; }
+#z h1 { font-size: 20px; margin: 0 0 8px; } #z p { margin: 0 0 16px; opacity: .7; }
+#z input, #z button { display: block; width: 100%; box-sizing: border-box; min-height: 48px; border-radius: 12px; font: inherit; margin: 0 0 10px; }
+#z input { padding: 0 14px; border: 1px solid #aaa; background: transparent; color: inherit; }
+#z button { border: 0; background: #0f1012; color: #fff; font-weight: 700; } @media (prefers-color-scheme: dark) { #z button { background: #eee; color: #111; } }
+#sp { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; background: #f4f4f2; transition: opacity .34s ease; }
+html:has(> #sp:not(.out)) { overflow: hidden; }
+#sp.out { opacity: 0; pointer-events: none; } #sp.out .sp-in { transform: scale(1.08); }
+.sp-in { display: flex; flex-direction: column; align-items: center; gap: 26px; transition: transform .34s cubic-bezier(.3,0,.2,1); margin-top: -6vh; }
+.sp-h { width: 132px; height: 132px; border-radius: 32px; background: #17181b; display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding-bottom: 27px; box-sizing: border-box; box-shadow: 0 18px 40px rgba(15,16,18,.22); animation: sp-pop .42s cubic-bezier(.2,1.3,.4,1) both; }
+.sp-h i { width: 22px; border-radius: 6px; background: #f2f2f0; transform-origin: 50% 100%; animation: sp-grow .4s cubic-bezier(.2,1.3,.4,1) both; }
+.sp-h i:nth-child(1) { height: 30px; animation-delay: .3s; }
+.sp-h i:nth-child(2) { height: 52px; animation-delay: .52s; }
+.sp-h i:nth-child(3) { height: 78px; background: #ff5a1f; animation: sp-grow .5s cubic-bezier(.2,1.4,.4,1) .76s both, sp-glow .6s ease 1.1s both; }
+.sp-w { font: 800 22px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.02em; color: #0f1012; animation: sp-up .45s cubic-bezier(.2,.8,.2,1) .95s both; }
+@keyframes sp-pop { from { transform: scale(.55); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sp-grow { from { transform: scaleY(0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sp-glow { 0% { box-shadow: none; } 50% { box-shadow: 0 0 22px 2px rgba(255,90,31,.75); } 100% { box-shadow: 0 0 10px rgba(255,90,31,.35); } }
+@keyframes sp-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-color-scheme: dark) { #sp { background: #0b0b0c; } .sp-h { background: #1d1e21; box-shadow: 0 0 0 1px #2c2f35, 0 18px 40px rgba(0,0,0,.5); } .sp-w { color: #f2f2f0; } }
+#sp.cont .sp-h, #sp.cont .sp-h i, #sp.cont .sp-w { animation-duration: .01s !important; animation-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) { .sp-h, .sp-h i, .sp-w { animation-duration: .01s !important; animation-delay: 0s !important; } }
+</style>
+</head>
+<body>
+<div id="z"></div>
+<script>
+(async () => {
+  const LS = localStorage, Z = document.getElementById('z'), enc = new TextEncoder();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  const hm = location.hash.match(/k=([\w-]{20,})/);
+  if (hm) { LS.setItem('dk', hm[1]); history.replaceState(null, '', location.pathname); }
+  addEventListener('hashchange', () => { if (/k=[\w-]{20,}/.test(location.hash)) location.reload(); });
+  const key = LS.getItem('dk');
+  const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  let SP = null, spAt = 0, spMin = 0;
+  const spOff = (now) => { if (!SP) return; const el = SP; SP = null; setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 380); }, now ? 0 : Math.max(0, spMin - (performance.now() - spAt))); };
+  const spShow = (cont) => { try { if (!key || SP || !(app || matchMedia('(max-width: 700px)').matches)) return;
+    spAt = performance.now(); spMin = cont ? 700 : 1750; SP = document.createElement('div'); SP.id = 'sp'; if (cont) SP.className = 'cont';
+    SP.innerHTML = '<div class="sp-in"><div class="sp-h"><i></i><i></i><i></i></div><div class="sp-w">Finance</div></div>'; document.documentElement.appendChild(SP);
+    setTimeout(() => { if (SP && performance.now() - spAt > 6900) spOff(true); }, 7000);
+  } catch (e) { } };
+  { let q = ''; try { q = sessionStorage.getItem('zq') || ''; sessionStorage.removeItem('zq'); } catch (e) { } if (q !== '1') spShow(q === 'c'); }
+  const setup = (msg) => {
+    spOff(true);
+    Z.innerHTML = `<form id="zf"><h1>Finance</h1><p>${msg || 'This device is not connected yet.'}</p><input id="zk" type="password" placeholder="Paste the key" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Connect</button></form>`;
+    document.getElementById('zf').onsubmit = (e) => { e.preventDefault(); const v = document.getElementById('zk').value.trim().replace(/^.*k=/, '').replace(/&.*$/, ''); if (/^[\w-]{20,}$/.test(v)) { LS.setItem('dk', v); location.reload(); } };
+  };
+  const retry = (msg) => { spOff(true); Z.innerHTML = `<p>${msg}</p><button id="zr">Try again</button>`; document.getElementById('zr').onclick = () => location.reload(); };
+  if (!key) return setup();
+
+  let B;
+  const open = async (buf) => {
+    const ck = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode(key + '|enc')), 'AES-GCM', false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, ck, buf.slice(12))));
+  };
+  const keep = async (u, r) => { try { const c = await caches.open('fm'); await c.put(new URL(u, location.href).href.split('#')[0].split('?')[0], r); } catch (e) { } };
+  const late = (ms) => new Promise((r) => setTimeout(() => r(''), ms));
+  try {
+    const ver = Promise.race([fetch('ver.txt?' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.text() : '').then((t) => t.trim()).catch(() => ''), late(1800)]);
+    B = await open(await (await fetch('app.bin')).arrayBuffer());
+    const v = await ver;
+    if (v && v !== B.v) { try {      // the saved copy is old: take the new file now, before anything is shown (no reload right after opening)
+      const r = await Promise.race([fetch('app.bin', { cache: 'reload' }), late(6000)]);
+      if (r && r.ok) { const b2 = await open(await r.clone().arrayBuffer()); keep('app.bin', r); B = b2; fetch('./', { cache: 'reload' }).then((x) => x.ok && keep('./', x)).catch(() => { }); }
+    } catch (e) { } }
+  } catch (e) { if (e && e.name === 'OperationError') { LS.removeItem('dk'); return setup('That key does not match. Paste it again.'); } return retry('Could not load the dashboard file.'); }
+
+  window.SOLO = true; document.documentElement.classList.add('solo'); if (app) document.documentElement.classList.add('app');
+  B.links.forEach((h) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); });
+  const st = document.createElement('style'); st.textContent = B.css; document.head.appendChild(st);
+  Z.remove(); document.body.insertAdjacentHTML('afterbegin', B.body);
+  const sc = document.createElement('script'); sc.textContent = B.js; document.body.appendChild(sc);
+  spOff();
+  document.documentElement.dataset.t = Math.round(performance.now());
+  try { const y = +sessionStorage.getItem('zy'); sessionStorage.removeItem('zy'); if (y) scrollTo(0, y); } catch (e) { }
+
+  let act = 0, want = false, n = 0, vAt = 0;
+  ['pointerdown', 'keydown', 'scroll'].forEach((t) => document.addEventListener(t, () => { act = Date.now(); }, true));
+  const busy = () => Date.now() - act < 4000 || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+  const tick = () => { if (!busy()) { try { sessionStorage.setItem('zy', scrollY); sessionStorage.setItem('zq', SP ? 'c' : '1'); } catch (e) { } return location.reload(); } if (++n < 40) setTimeout(tick, 3000); };
+  const reloadSoon = () => { if (want) return; want = true; n = 0; tick(); };
+  const verCheck = () => { vAt = Date.now(); fetch('ver.txt?' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.text() : '').then(async (v) => {
+    v = v.trim(); if (!v || v === B.v || sessionStorage.getItem('zv') === v) return;
+    sessionStorage.setItem('zv', v);
+    await Promise.all(['./', 'app.bin'].map((u) => fetch(u, { cache: 'reload' }).then((r) => r.ok && keep(u, r))));
+    reloadSoon();
+  }).catch(() => { }); };
+  verCheck();
+  let hidAt = 0;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { hidAt = Date.now(); return; } if (hidAt && Date.now() - hidAt > 300000 && !busy()) { spShow(); setTimeout(() => spOff(), 60); } hidAt = 0; if (want) { n = 0; tick(); } else if (Date.now() - vAt > 60000) verCheck(); });
+  setInterval(() => { if (!document.hidden) verCheck(); }, 600000);
+})();
+</script>
+</body>
+</html>
